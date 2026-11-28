@@ -15,7 +15,7 @@ import org.lineageos.twelve.utils.OutputConfigurationUtils.toModel
 /**
  * Repository holding current output configuration info.
  */
-class OutputConfigurationRepository {
+class OutputConfigurationRepository(private val ignoreDeviceSampleRates: Boolean = false) {
     private val _audioFormat = MutableStateFlow<AudioFormat?>(null)
     val audioFormat = _audioFormat.asStateFlow()
 
@@ -27,6 +27,9 @@ class OutputConfigurationRepository {
     }
 
     fun updateAudioDeviceInfo(audioDeviceInfo: AudioDeviceInfo?) {
-        _device.value = audioDeviceInfo?.toModel()
+        _device.value = audioDeviceInfo?.toModel()?.let {
+            // Device port profiles may under-report rates the output actually plays
+            if (ignoreDeviceSampleRates) it.copy(sampleRatesHz = emptySet()) else it
+        }
     }
 }

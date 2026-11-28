@@ -30,7 +30,9 @@ class TwelveApplication : Application(), SingletonImageLoader.Factory {
         MediaRepository(applicationContext, coroutineScope, providersRepository, database)
     }
     val resumptionPlaylistRepository by lazy { ResumptionPlaylistRepository(database) }
-    val outputConfigurationRepository by lazy { OutputConfigurationRepository() }
+    val outputConfigurationRepository by lazy {
+        OutputConfigurationRepository(resources.getBoolean(R.bool.config_ignoreDeviceSampleRates))
+    }
 
     override fun onCreate() {
         super.onCreate()
